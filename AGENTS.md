@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Data isolation: every app table has `user_id default auth.uid()` with an RLS policy `user_id = auth.uid()`; one business row per user. Why: simple per-account isolation.
+- Browser reads/writes go through the Supabase client under RLS (`src/lib/data.ts`); only AI calls use server functions. Why: RLS already enforces ownership.
+- AI extraction lives in `src/lib/ai.server.ts` via `@lovable.dev/ai-gateway` with a Gemini model and strict JSON schema. Why: keys stay server-side; structured output.
+- Order totals come from `computeTotals` in `src/lib/order-math.ts` (tested). Why: one source for pricing math.
+- Billing plans are defined in `src/lib/plans.ts`; no payment provider wired yet. Why: subscription-ready without fake processing.
